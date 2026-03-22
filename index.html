@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کرپٹو AI ایجنٹ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #00ff88;
+    --accent3: #ff6b35;
+    --gold: #ffd700;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --bubble-user: #00d4ff15;
+    --bubble-ai: #1a2235;
+    --green: #00ff88;
+    --red: #ff4757;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘Noto Nastaliq Urdu’, serif;
+height: 100dvh;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+position: relative;
+}
+
+body::before {
+content: ‘’;
+position: fixed;
+top: -50%;
+right: -20%;
+width: 600px;
+height: 600px;
+background: radial-gradient(circle, #00d4ff08 0%, transparent 70%);
+pointer-events: none;
+z-index: 0;
+}
+
+/* HEADER */
+.header {
+background: linear-gradient(135deg, #0d1b2e 0%, #111827 100%);
+border-bottom: 1px solid var(–border);
+padding: 12px 16px;
+display: flex;
+align-items: center;
+gap: 12px;
+position: relative;
+z-index: 10;
+flex-shrink: 0;
+}
+
+.header-avatar {
+width: 42px;
+height: 42px;
+border-radius: 50%;
+background: linear-gradient(135deg, var(–accent), var(–accent2));
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 20px;
+flex-shrink: 0;
+box-shadow: 0 0 15px #00d4ff30;
+}
+
+.header-info { flex: 1; }
+
+.header-name {
+font-size: 15px;
+font-weight: 700;
+color: var(–accent);
+letter-spacing: 0.5px;
+}
+
+.header-status {
+font-size: 11px;
+color: var(–accent2);
+display: flex;
+align-items: center;
+gap: 4px;
+font-family: ‘JetBrains Mono’, monospace;
+direction: ltr;
+}
+
+.status-dot {
+width: 6px;
+height: 6px;
+border-radius: 50%;
+background: var(–accent2);
+animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+0%, 100% { opacity: 1; transform: scale(1); }
+50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* QUICK BUTTONS */
+.quick-btns {
+background: #0d1520;
+border-bottom: 1px solid var(–border);
+padding: 10px 12px;
+display: flex;
+gap: 8px;
+overflow-x: auto;
+flex-shrink: 0;
+scrollbar-width: none;
+direction: ltr;
+}
+
+.quick-btns::-webkit-scrollbar { display: none; }
+
+.qbtn {
+flex-shrink: 0;
+padding: 7px 12px;
+border-radius: 20px;
+border: 1px solid var(–border);
+background: var(–card);
+color: var(–text);
+font-family: ‘Noto Nastaliq Urdu’, serif;
+font-size: 12px;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 6px;
+transition: all 0.2s;
+white-space: nowrap;
+}
+
+.qbtn:hover, .qbtn:active {
+border-color: var(–accent);
+background: #00d4ff15;
+color: var(–accent);
+transform: translateY(-1px);
+}
+
+.qbtn .icon { font-size: 14px; }
+
+/* CHAT AREA */
+.chat-area {
+flex: 1;
+overflow-y: auto;
+padding: 16px 12px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+position: relative;
+z-index: 1;
+scrollbar-width: thin;
+scrollbar-color: var(–border) transparent;
+}
+
+/* BUBBLES */
+.bubble-wrap {
+display: flex;
+flex-direction: column;
+max-width: 88%;
+}
+
+.bubble-wrap.user { align-self: flex-start; align-items: flex-start; }
+.bubble-wrap.ai { align-self: flex-end; align-items: flex-end; }
+
+.bubble {
+padding: 10px 14px;
+border-radius: 16px;
+font-size: 14px;
+line-height: 1.8;
+position: relative;
+}
+
+.bubble.user {
+background: var(–bubble-user);
+border: 1px solid #00d4ff25;
+border-bottom-right-radius: 4px;
+color: var(–text);
+}
+
+.bubble.ai {
+background: var(–bubble-ai);
+border: 1px solid var(–border);
+border-bottom-left-radius: 4px;
+color: var(–text);
+}
+
+.bubble-time {
+font-size: 10px;
+color: var(–muted);
+margin-top: 4px;
+font-family: ‘JetBrains Mono’, monospace;
+direction: ltr;
+}
+
+/* TYPING INDICATOR */
+.typing {
+display: flex;
+gap: 4px;
+padding: 12px 16px;
+background: var(–bubble-ai);
+border: 1px solid var(–border);
+border-radius: 16px;
+border-bottom-left-radius: 4px;
+width: fit-content;
+align-self: flex-end;
+}
+
+.typing span {
+width: 7px;
+height: 7px;
+border-radius: 50%;
+background: var(–accent);
+animation: bounce 1.2s infinite;
+}
+
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* DATA CARD */
+.data-card {
+background: #0d1520;
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 12px;
+margin-top: 8px;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 12px;
+direction: ltr;
+}
+
+.data-card .card-title {
+color: var(–accent);
+font-size: 11px;
+font-weight: 600;
+margin-bottom: 8px;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.coin-row {
+display: flex;
+justify-content: space-between;
+padding: 5px 0;
+border-bottom: 1px solid #1e3a5f40;
+color: var(–text);
+}
+
+.coin-row:last-child { border-bottom: none; }
+.up { color: var(–green); }
+.down { color: var(–red); }
+
+/* INPUT AREA */
+.input-area {
+background: #0d1520;
+border-top: 1px solid var(–border);
+padding: 10px 12px;
+display: flex;
+gap: 8px;
+align-items: flex-end;
+flex-shrink: 0;
+position: relative;
+z-index: 10;
+}
+
+.input-box {
+flex: 1;
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 22px;
+padding: 10px 16px;
+color: var(–text);
+font-family: ‘Noto Nastaliq Urdu’, serif;
+font-size: 14px;
+resize: none;
+outline: none;
+max-height: 100px;
+overflow-y: auto;
+line-height: 1.5;
+transition: border-color 0.2s;
+direction: rtl;
+}
+
+.input-box:focus { border-color: var(–accent); }
+.input-box::placeholder { color: var(–muted); }
+
+.send-btn {
+width: 42px;
+height: 42px;
+border-radius: 50%;
+background: linear-gradient(135deg, var(–accent), #0099cc);
+border: none;
+color: #000;
+font-size: 18px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+transition: all 0.2s;
+box-shadow: 0 0 15px #00d4ff30;
+}
+
+.send-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px #00d4ff50; }
+.send-btn:active { transform: scale(0.95); }
+
+/* WELCOME */
+.welcome {
+text-align: center;
+padding: 24px 16px;
+color: var(–muted);
+}
+
+.welcome .logo {
+font-size: 48px;
+margin-bottom: 12px;
+filter: drop-shadow(0 0 20px #00d4ff50);
+}
+
+.welcome h2 {
+color: var(–accent);
+font-size: 18px;
+margin-bottom: 8px;
+}
+
+.welcome p { font-size: 13px; line-height: 2; }
+
+/* FORMATTED RESPONSE */
+.ai-text { white-space: pre-wrap; }
+.ai-text .highlight { color: var(–accent); font-weight: 600; }
+.ai-text .good { color: var(–green); }
+.ai-text .bad { color: var(–red); }
+.ai-text .warn { color: var(–gold); }
+
+/* LOADING OVERLAY */
+.loading-bar {
+height: 2px;
+background: linear-gradient(90deg, transparent, var(–accent), transparent);
+animation: loading 1.5s infinite;
+display: none;
+}
+
+.loading-bar.active { display: block; }
+
+@keyframes loading {
+0% { transform: translateX(-100%); }
+100% { transform: translateX(100%); }
+}
+
+/* SCROLLBAR */
+.chat-area::-webkit-scrollbar { width: 4px; }
+.chat-area::-webkit-scrollbar-track { background: transparent; }
+.chat-area::-webkit-scrollbar-thumb { background: var(–border); border-radius: 2px; }
+</style>
+
+</head>
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+  <div class="header-avatar">🤖</div>
+  <div class="header-info">
+    <div class="header-name">کرپٹو AI ایجنٹ</div>
+    <div class="header-status">
+      <div class="status-dot"></div>
+      آن لائن • تیار ہے
+    </div>
+  </div>
+  <div style="font-size:20px; cursor:pointer; color:var(--muted)">⚙️</div>
+</div>
+
+<!-- LOADING BAR -->
+
+<div class="loading-bar" id="loadingBar"></div>
+
+<!-- QUICK BUTTONS -->
+
+<div class="quick-btns">
+  <button class="qbtn" onclick="quickAction('new_coins')">
+    <span class="icon">🚀</span> نئے Coins
+  </button>
+  <button class="qbtn" onclick="quickAction('token_unlock')">
+    <span class="icon">🔓</span> Token Unlock
+  </button>
+  <button class="qbtn" onclick="quickAction('token_burn')">
+    <span class="icon">🔥</span> Token Burn
+  </button>
+  <button class="qbtn" onclick="quickAction('sector_flow')">
+    <span class="icon">💰</span> Sector Flow
+  </button>
+  <button class="qbtn" onclick="quickAction('news_analysis')">
+    <span class="icon">📰</span> خبریں
+  </button>
+</div>
+
+<!-- CHAT AREA -->
+
+<div class="chat-area" id="chatArea">
+  <div class="welcome">
+    <div class="logo">₿</div>
+    <h2>کرپٹو AI ایجنٹ</h2>
+    <p>
+      السلام علیکم! میں آپ کا ذاتی کرپٹو ایجنٹ ہوں۔<br>
+      اوپر بٹن دبائیں یا سوال پوچھیں۔
+    </p>
+  </div>
+</div>
+
+<!-- INPUT AREA -->
+
+<div class="input-area">
+  <button class="send-btn" onclick="sendMessage()">➤</button>
+  <textarea 
+    class="input-box" 
+    id="userInput" 
+    placeholder="سوال پوچھیں..."
+    rows="1"
+    onkeydown="handleKey(event)"
+    oninput="autoResize(this)"
+  ></textarea>
+</div>
+
+<script>
+const CLAUDE_API = "https://api.anthropic.com/v1/messages";
+
+const SYSTEM_PROMPT = `تم ایک ماہر کرپٹو AI ایجنٹ ہو۔ تم صرف اردو میں جواب دیتے ہو۔
+تمہارا کام ہے:
+- کرپٹو مارکیٹ کا تجزیہ کرنا
+- نئے coins اور listings کی معلومات دینا
+- token unlock اور burn کی خبریں دینا
+- sector rotation بتانا
+- خبروں کی بنا پر coins کا تجزیہ کرنا
+
+اہم قواعد:
+1. ہمیشہ اردو میں جواب دو
+2. Crypto اصطلاحات انگریزی میں رکھو
+3. واضح اور مختصر جواب دو
+4. ہمیشہ آخر میں ⚠️ risk warning دو
+5. کوئی بھی مشورہ دیتے وقت کہو کہ یہ صرف معلومات ہے، سرمایہ کاری کا فیصلہ خود کریں
+6. آج کی تاریخ کے حساب سے جواب دو`;
+
+const QUICK_PROMPTS = {
+  new_coins: `ابھی کون سے نئے cryptocurrency tokens یا coins آنے والے ہیں؟ خاص طور پر:
+1. Binance پر upcoming listings
+2. Binance Alpha میں نئے tokens
+3. OKX, Bybit, KuCoin پر نئی listings
+4. DEX جیسے Uniswap اور PancakeSwap پر نئے tokens
+5. کون سے coins کا potential سب سے زیادہ ہے؟
+براہ کرم تازہ ترین معلومات دیں۔`,
+
+  token_unlock: `کون سے cryptocurrency tokens جلد unlock ہونے والے ہیں؟ بتاؤ:
+1. اگلے 7-30 دنوں میں کون سے tokens unlock ہوں گے
+2. کتنی مقدار میں unlock ہوگی
+3. قیمت پر کیا اثر پڑ سکتا ہے
+4. کون سے tokens سے محتاط رہنا چاہیے`,
+
+  token_burn: `حال ہی میں یا جلد کون سے cryptocurrency tokens burn ہوئے یا ہونے والے ہیں؟
+1. کون سے projects نے token burn کیا
+2. BNB burn کی تازہ خبر
+3. کون سے tokens کی supply کم ہو رہی ہے
+4. burn کا قیمت پر کیا اثر ہوا`,
+
+  sector_flow: `ابھی crypto market میں پیسہ کہاں جا رہا ہے؟
+1. کون سے sectors میں سب سے زیادہ investment آ رہی ہے (DeFi, AI, Gaming, L2, etc.)
+2. کون سے sectors سے پیسہ نکل رہا ہے
+3. کون سے sectors trending ہیں
+4. اگلے چند ہفتوں میں کون سا sector بہتر ہو سکتا ہے`,
+
+  news_analysis: `آج کی سب سے اہم crypto خبریں کیا ہیں؟
+1. کون سی خبر کا کون سے tokens پر مثبت اثر پڑ سکتا ہے
+2. کون سی خبر negative ہے
+3. regulatory خبریں
+4. کون سے tokens کی قیمت خبروں کی وجہ سے اوپر جا سکتی ہے اور کیوں`
+};
+
+let chatHistory = [];
+
+function getTime() {
+  return new Date().toLocaleTimeString('ur-PK', {hour:'2-digit', minute:'2-digit'});
+}
+
+function addBubble(text, isUser, isTyping = false) {
+  const chat = document.getElementById('chatArea');
+  
+  if (isTyping) {
+    const t = document.createElement('div');
+    t.className = 'bubble-wrap ai';
+    t.id = 'typingIndicator';
+    t.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+    chat.appendChild(t);
+    chat.scrollTop = chat.scrollHeight;
+    return;
+  }
+
+  const wrap = document.createElement('div');
+  wrap.className = `bubble-wrap ${isUser ? 'user' : 'ai'}`;
+
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${isUser ? 'user' : 'ai'}`;
+  bubble.innerHTML = formatText(text);
+
+  const time = document.createElement('div');
+  time.className = 'bubble-time';
+  time.textContent = getTime();
+
+  wrap.appendChild(bubble);
+  wrap.appendChild(time);
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function formatText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--accent)">$1</strong>')
+    .replace(/✅/g, '<span style="color:var(--green)">✅</span>')
+    .replace(/❌/g, '<span style="color:var(--red)">❌</span>')
+    .replace(/⚠️/g, '<span style="color:var(--gold)">⚠️</span>')
+    .replace(/🚀/g, '<span>🚀</span>')
+    .replace(/\n/g, '<br>');
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+async function callClaude(userMessage) {
+  chatHistory.push({ role: "user", content: userMessage });
+
+  const response = await fetch(CLAUDE_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system: SYSTEM_PROMPT,
+      tools: [{ type: "web_search_20250305", name: "web_search" }],
+      messages: chatHistory
+    })
+  });
+
+  const data = await response.json();
+  
+  const fullText = data.content
+    .filter(b => b.type === "text")
+    .map(b => b.text)
+    .join("\n");
+
+  chatHistory.push({ role: "assistant", content: fullText || "معذرت، جواب نہیں مل سکا۔" });
+  return fullText || "معذرت، جواب نہیں مل سکا۔";
+}
+
+async function quickAction(type) {
+  const prompt = QUICK_PROMPTS[type];
+  const labels = {
+    new_coins: '🚀 نئے Coins دکھاؤ',
+    token_unlock: '🔓 Token Unlock چیک کرو',
+    token_burn: '🔥 Token Burn دیکھو',
+    sector_flow: '💰 Sector Flow بتاؤ',
+    news_analysis: '📰 آج کی خبریں'
+  };
+
+  addBubble(labels[type], true);
+  addBubble('', false, true);
+  
+  document.getElementById('loadingBar').classList.add('active');
+
+  try {
+    const reply = await callClaude(prompt);
+    removeTyping();
+    addBubble(reply, false);
+  } catch (e) {
+    removeTyping();
+    addBubble('معذرت، ابھی جواب نہیں مل سکا۔ دوبارہ کوشش کریں۔', false);
+  }
+
+  document.getElementById('loadingBar').classList.remove('active');
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  addBubble(text, true);
+  addBubble('', false, true);
+  document.getElementById('loadingBar').classList.add('active');
+
+  try {
+    const reply = await callClaude(text);
+    removeTyping();
+    addBubble(reply, false);
+  } catch (e) {
+    removeTyping();
+    addBubble('معذرت، ابھی جواب نہیں مل سکا۔ دوبارہ کوشش کریں۔', false);
+  }
+
+  document.getElementById('loadingBar').classList.remove('active');
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+</script>
+
+</body>
+</html>
